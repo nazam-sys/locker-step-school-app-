@@ -1,24 +1,37 @@
 'use client'
 
+import { useState } from 'react'
 import { useAppStore } from '@/lib/store'
 import type { Sandal } from '@/lib/store'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { 
-  Footprints, 
-  Lock, 
-  Wallet, 
+import { Input } from '@/components/ui/input'
+import {
+  Footprints,
+  Lock,
+  Wallet,
   ShoppingBag,
   Star,
   ArrowRight,
   CheckCircle2,
   Sparkles,
-  Package
+  Package,
+  Search
 } from 'lucide-react'
 
 export function LandingPage() {
   const { setScreen, isAuthenticated, addToCart, inventory } = useAppStore()
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredInventory = inventory.filter((sandal) => {
+    const q = searchQuery.toLowerCase()
+    return (
+      sandal.name.toLowerCase().includes(q) ||
+      sandal.brand.toLowerCase().includes(q) ||
+      sandal.color.toLowerCase().includes(q)
+    )
+  })
 
   const features = [
     {
@@ -175,7 +188,7 @@ export function LandingPage() {
       {/* Products Section */}
       <section id="products" className="py-20 bg-muted/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <div className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
               Pilihan Sandal Tersedia
             </h2>
@@ -183,9 +196,26 @@ export function LandingPage() {
               Berbagai pilihan sandal berkualitas dengan harga terjangkau
             </p>
           </div>
-          
+
+          <div className="relative max-w-md mx-auto mb-10">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Cari sandal (nama, merek, warna)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+
+          {filteredInventory.length === 0 && (
+            <p className="text-center text-muted-foreground py-12">
+              Tidak ada produk yang cocok dengan pencarian &quot;{searchQuery}&quot;.
+            </p>
+          )}
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {inventory.map((sandal) => (
+            {filteredInventory.map((sandal) => (
               <Card key={sandal.id} className={`overflow-hidden hover:shadow-xl transition-shadow group ${sandal.stock === 0 ? 'opacity-60' : ''}`}>
                 <div className="aspect-square bg-gradient-to-br from-orange/10 to-green/10 flex items-center justify-center relative overflow-hidden">
                   <Footprints size={80} className="text-orange/50 group-hover:scale-110 transition-transform" />
