@@ -58,8 +58,10 @@ export function CheckoutPage() {
   const subtotal = cart.reduce((sum, item) => sum + (item.sandal.price * item.months * item.quantity), 0)
   const deliveryFee = deliveryOption === 'delivery' ? 2000 : 0
   const peakHourFee = isPeakHourBooking ? 2000 : 0
+  const totalMonths = cart.reduce((sum, item) => sum + (item.months * item.quantity), 0)
   const vipDiscount = user?.isVip ? subtotal * 0.2 : 0
-  const total = subtotal + deliveryFee + peakHourFee - vipDiscount
+  const bulkDiscount = totalMonths > 10 ? subtotal * 0.05 : 0
+  const total = subtotal + deliveryFee + peakHourFee - vipDiscount - bulkDiscount
 
   const handleCheckout = async () => {
     setIsProcessing(true)
@@ -430,6 +432,15 @@ export function CheckoutPage() {
                         Diskon VIP (20%)
                       </span>
                       <span>- Rp {vipDiscount.toLocaleString('id-ID')}</span>
+                    </div>
+                  )}
+                  {totalMonths > 10 && (
+                    <div className="flex justify-between text-sm text-green">
+                      <span className="flex items-center gap-1">
+                        <Gift size={14} />
+                        Diskon Rental Banyak (5%)
+                      </span>
+                      <span>- Rp {bulkDiscount.toLocaleString('id-ID')}</span>
                     </div>
                   )}
                 </div>
