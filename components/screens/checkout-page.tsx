@@ -60,7 +60,7 @@ export function CheckoutPage() {
   const peakHourFee = isPeakHourBooking ? 2000 : 0
   const totalMonths = cart.reduce((sum, item) => sum + (item.months * item.quantity), 0)
   const vipDiscount = user?.isVip ? subtotal * 0.2 : 0
-  const bulkDiscount = totalMonths > 10 ? subtotal * 0.05 : 0
+  const bulkDiscount = totalMonths > 10 ? subtotal * 0.1 : 0
   const total = subtotal + deliveryFee + peakHourFee - vipDiscount - bulkDiscount
 
   const handleCheckout = async () => {
