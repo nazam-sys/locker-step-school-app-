@@ -71,6 +71,7 @@ interface AppState {
   inventory: Sandal[]
   deductStock: (sandalId: string, quantity: number) => void
   restockSandal: (sandalId: string, quantity: number) => void
+  addSandal: (sandal: Sandal) => void
   
   // Delivery
   deliveryOption: 'locker' | 'delivery'
@@ -183,6 +184,9 @@ export const useAppStore = create<AppState>((set) => ({
         ? { ...sandal, stock: sandal.stock + quantity }
         : sandal
     )
+  })),
+  addSandal: (sandal) => set((state) => ({
+    inventory: [...state.inventory, sandal]
   })),
   
   deliveryOption: 'locker',

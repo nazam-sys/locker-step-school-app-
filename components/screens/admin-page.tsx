@@ -48,11 +48,23 @@ const mockRentals = [
 ]
 
 export function AdminPage() {
-  const { adminStats, user, inventory, restockSandal } = useAppStore()
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'rentals' | 'inventory' | 'lockers'>('overview')
+  const { adminStats, user, inventory, restockSandal, addSandal } = useAppStore()
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'rentals' | 'inventory' | 'sandal-types' | 'lockers'>('overview')
   const [searchQuery, setSearchQuery] = useState('')
   const [restockAmounts, setRestockAmounts] = useState<Record<string, number>>({})
   const [restockSuccess, setRestockSuccess] = useState<string | null>(null)
+  
+  // State untuk menambah tipe sandal baru
+  const [newSandal, setNewSandal] = useState({
+    name: '',
+    brand: '',
+    price: 0,
+    color: '',
+    description: '',
+    stock: 10,
+    sizes: [38, 39, 40, 41, 42, 43]
+  })
+  const [addSandalSuccess, setAddSandalSuccess] = useState<string | null>(null)
 
   // Check if user is admin
   if (user?.name !== 'Admin') {
@@ -115,6 +127,7 @@ export function AdminPage() {
     { id: 'users', label: 'Pengguna', icon: Users },
     { id: 'rentals', label: 'Peminjaman', icon: Package },
     { id: 'inventory', label: 'Inventaris', icon: Footprints },
+    { id: 'sandal-types', label: 'Tipe Sandal', icon: Plus },
     { id: 'lockers', label: 'Kontrol Loker', icon: Lock },
   ]
 
@@ -519,6 +532,231 @@ export function AdminPage() {
                 )
               })}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'sandal-types' && (
+          <div className="space-y-6">
+            {addSandalSuccess && (
+              <div className="p-4 bg-green/10 border border-green/20 rounded-xl flex items-center gap-3">
+                <CheckCircle2 className="text-green" size={20} />
+                <span className="text-green font-medium">{addSandalSuccess}</span>
+              </div>
+            )}
+
+            {/* Form Tambah Tipe Sandal */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="text-orange" size={20} />
+                  Tambah Tipe Sandal Baru
+                </CardTitle>
+                <CardDescription>Masukkan informasi tipe sandal baru yang ingin ditambahkan</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid sm:grid-cols-2 gap-6">
+                  {/* Left Column */}
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="sandal-name" className="text-base font-medium mb-2 block">
+                        Nama Sandal <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="sandal-name"
+                        placeholder="Contoh: Sandal Crocs"
+                        value={newSandal.name}
+                        onChange={(e) => setNewSandal({ ...newSandal, name: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sandal-brand" className="text-base font-medium mb-2 block">
+                        Brand <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="sandal-brand"
+                        placeholder="Contoh: Crocs"
+                        value={newSandal.brand}
+                        onChange={(e) => setNewSandal({ ...newSandal, brand: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sandal-price" className="text-base font-medium mb-2 block">
+                        Harga (Rp/bulan) <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="sandal-price"
+                        type="number"
+                        placeholder="Contoh: 8000"
+                        value={newSandal.price || ''}
+                        onChange={(e) => setNewSandal({ ...newSandal, price: parseInt(e.target.value) || 0 })}
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sandal-color" className="text-base font-medium mb-2 block">
+                        Warna <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="sandal-color"
+                        placeholder="Contoh: Biru Elektrik"
+                        value={newSandal.color}
+                        onChange={(e) => setNewSandal({ ...newSandal, color: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right Column */}
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="sandal-description" className="text-base font-medium mb-2 block">
+                        Deskripsi <span className="text-destructive">*</span>
+                      </Label>
+                      <textarea
+                        id="sandal-description"
+                        placeholder="Deskripsi lengkap sandal..."
+                        value={newSandal.description}
+                        onChange={(e) => setNewSandal({ ...newSandal, description: e.target.value })}
+                        className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange focus:ring-offset-2 focus:ring-offset-background min-h-24 resize-none"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="sandal-stock" className="text-base font-medium mb-2 block">
+                        Stok Awal <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="sandal-stock"
+                        type="number"
+                        placeholder="Contoh: 10"
+                        value={newSandal.stock || ''}
+                        onChange={(e) => setNewSandal({ ...newSandal, stock: parseInt(e.target.value) || 0 })}
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="text-base font-medium mb-2 block">
+                        Ukuran Tersedia <span className="text-destructive">*</span>
+                      </Label>
+                      <div className="p-3 bg-muted/50 rounded-md">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {newSandal.sizes.join(', ')}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Format standar untuk semua sandal
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-8 flex gap-3">
+                  <Button
+                    className="bg-orange hover:bg-orange-light text-navy flex-1"
+                    onClick={() => {
+                      if (!newSandal.name || !newSandal.brand || !newSandal.price || !newSandal.color || !newSandal.description || newSandal.stock <= 0) {
+                        alert('Mohon lengkapi semua field yang diperlukan!')
+                        return
+                      }
+
+                      const sandalId = (Math.max(...inventory.map(s => parseInt(s.id) || 0)) + 1).toString()
+                      const newSandalData = {
+                        id: sandalId,
+                        name: newSandal.name,
+                        brand: newSandal.brand,
+                        price: newSandal.price,
+                        color: newSandal.color,
+                        description: newSandal.description,
+                        stock: newSandal.stock,
+                        sizes: newSandal.sizes,
+                        image: '/sandals/default.png' // Default image
+                      }
+
+                      addSandal(newSandalData)
+                      setAddSandalSuccess(`Berhasil menambahkan sandal "${newSandal.name}" ke dalam sistem!`)
+                      setNewSandal({
+                        name: '',
+                        brand: '',
+                        price: 0,
+                        color: '',
+                        description: '',
+                        stock: 10,
+                        sizes: [38, 39, 40, 41, 42, 43]
+                      })
+                      setTimeout(() => setAddSandalSuccess(null), 5000)
+                    }}
+                  >
+                    <Plus size={16} className="mr-2" />
+                    Tambahkan Tipe Sandal
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      setNewSandal({
+                        name: '',
+                        brand: '',
+                        price: 0,
+                        color: '',
+                        description: '',
+                        stock: 10,
+                        sizes: [38, 39, 40, 41, 42, 43]
+                      })
+                    }}
+                  >
+                    Reset
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Daftar Tipe Sandal yang Ada */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Footprints className="text-navy" size={20} />
+                  Daftar Tipe Sandal ({inventory.length})
+                </CardTitle>
+                <CardDescription>Semua tipe sandal yang tersedia di sistem</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Nama Sandal</th>
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Brand</th>
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Harga/Bulan</th>
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Warna</th>
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Stok</th>
+                        <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {inventory.map((sandal) => (
+                        <tr key={sandal.id} className="border-b last:border-0 hover:bg-muted/50">
+                          <td className="py-3 px-4 font-medium">{sandal.name}</td>
+                          <td className="py-3 px-4">{sandal.brand}</td>
+                          <td className="py-3 px-4 font-mono">Rp {sandal.price.toLocaleString('id-ID')}</td>
+                          <td className="py-3 px-4">{sandal.color}</td>
+                          <td className="py-3 px-4">
+                            <Badge variant={sandal.stock > 5 ? 'default' : sandal.stock > 0 ? 'secondary' : 'destructive'}
+                              className={`${sandal.stock > 5 ? 'bg-green/10 text-green border-green/20' : sandal.stock > 0 ? 'bg-orange/10 text-orange border-orange/20' : ''}`}
+                            >
+                              {sandal.stock} unit
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4">
+                            <Badge className="bg-green/10 text-green border border-green/20">Aktif</Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         )}
 
