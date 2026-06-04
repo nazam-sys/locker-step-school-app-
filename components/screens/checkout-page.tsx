@@ -438,7 +438,7 @@ export function CheckoutPage() {
                     <div className="flex justify-between text-sm text-green">
                       <span className="flex items-center gap-1">
                         <Gift size={14} />
-                        Diskon Rental Banyak (5%)
+                        Diskon Rental Banyak (10%)
                       </span>
                       <span>- Rp {bulkDiscount.toLocaleString('id-ID')}</span>
                     </div>

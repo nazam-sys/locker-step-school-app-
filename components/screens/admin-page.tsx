@@ -90,7 +90,7 @@ export function AdminPage() {
       icon: Footprints, 
       color: 'text-green',
       bgColor: 'bg-green/10',
-      change: '+5%'
+      change: '+10%'
     },
     { 
       label: 'Total Pendapatan', 
